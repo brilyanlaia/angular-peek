@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Angular Peek</h1>
+    <button class="toggle-btn" id="toggle-btn">Activate</button>
+    <p class="status" id="status"></p>
+    <div class="divider"></div>
+    <div class="settings">
+      <div class="setting-row">
+        <label for="blocklist">Blocked Prefixes</label>
+      </div>
+      <p class="hint">One prefix per line. Components matching these prefixes will be hidden.</p>
+      <textarea id="blocklist" rows="6"></textarea>
+      <button id="save">Save Settings</button>
+      <span class="saved-msg" id="saved-msg">Saved!</span>
+      <div class="divider"></div>
+      <div class="setting-row">
+        <input type="checkbox" id="show-all">
+        <label for="show-all" class="checkbox-label">Show all components (disable filter)</label>
+      </div>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
