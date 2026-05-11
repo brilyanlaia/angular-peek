@@ -41,10 +41,7 @@ window.__angularPeek = window.__angularPeek || {};
       "white-space:nowrap !important;" +
       "line-height:1.4 !important;" +
       "margin:0 !important;border:none !important;" +
-      "box-shadow:none !important;" +
-      "max-width:" + rect.width + "px !important;" +
-      "overflow:hidden !important;" +
-      "text-overflow:ellipsis !important;";
+      "box-shadow:none !important;";
     label.textContent = "<" + name + ">";
     return label;
   }
