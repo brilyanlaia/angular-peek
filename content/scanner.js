@@ -17,6 +17,7 @@ window.__angularPeek = window.__angularPeek || {};
   }
 
   function isWebComponent(tagName) {
+    if (!window.customElements) return false;
     return !!window.customElements.get(tagName);
   }
 
