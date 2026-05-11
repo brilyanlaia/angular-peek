@@ -41,13 +41,17 @@ window.__angularPeek = window.__angularPeek || {};
     debounceTimer = setTimeout(refresh, DEBOUNCE_MS);
   }
 
+  function reposition() {
+    AP.repositionOverlays();
+  }
+
   function startObserver() {
     if (observer) return;
     observer = new MutationObserver(debouncedRefresh);
     observer.observe(document.body, { childList: true, subtree: true });
 
-    // Update overlays on scroll and resize
-    window.addEventListener("scroll", debouncedRefresh, true);
+    // Only reposition overlays on scroll/resize (no re-scan)
+    window.addEventListener("scroll", reposition, true);
     window.addEventListener("resize", debouncedRefresh);
   }
 
@@ -57,7 +61,7 @@ window.__angularPeek = window.__angularPeek || {};
       observer = null;
     }
     clearTimeout(debounceTimer);
-    window.removeEventListener("scroll", debouncedRefresh, true);
+    window.removeEventListener("scroll", reposition, true);
     window.removeEventListener("resize", debouncedRefresh);
   }
 

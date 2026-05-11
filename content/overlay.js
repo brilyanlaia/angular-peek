@@ -67,8 +67,11 @@ window.__angularPeek = window.__angularPeek || {};
     return border;
   }
 
+  var cachedComponents = [];
+
   function renderOverlays(components) {
     clearOverlays();
+    cachedComponents = components;
     var container = getContainer(document);
     for (var i = 0; i < components.length; i++) {
       var comp = components[i];
@@ -76,6 +79,41 @@ window.__angularPeek = window.__angularPeek || {};
       if (rect.width === 0 && rect.height === 0) continue;
       container.appendChild(createBorder(rect, comp.depth));
       container.appendChild(createLabel(comp.name, comp.depth, rect));
+    }
+  }
+
+  function repositionOverlays() {
+    var container = document.querySelector("[" + CONTAINER_ATTR + "]");
+    if (!container) return;
+    var children = container.children;
+    var compIdx = 0;
+    for (var i = 0; i < cachedComponents.length; i++) {
+      var comp = cachedComponents[i];
+      var rect = comp.element.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) {
+        if (children[compIdx]) children[compIdx].style.display = "none !important";
+        if (children[compIdx + 1]) children[compIdx + 1].style.display = "none !important";
+        compIdx += 2;
+        continue;
+      }
+      var color = COLORS[comp.depth % COLORS.length];
+      var offsetX = comp.depth * 8;
+      // Update border
+      if (children[compIdx]) {
+        children[compIdx].style.display = "";
+        children[compIdx].style.top = rect.top + "px";
+        children[compIdx].style.left = rect.left + "px";
+        children[compIdx].style.width = rect.width + "px";
+        children[compIdx].style.height = rect.height + "px";
+      }
+      // Update label
+      if (children[compIdx + 1]) {
+        children[compIdx + 1].style.display = "";
+        children[compIdx + 1].style.top = rect.top + "px";
+        children[compIdx + 1].style.left = (rect.left + offsetX) + "px";
+        children[compIdx + 1].style.maxWidth = rect.width + "px";
+      }
+      compIdx += 2;
     }
   }
 
@@ -103,6 +141,7 @@ window.__angularPeek = window.__angularPeek || {};
   }
 
   AP.renderOverlays = renderOverlays;
+  AP.repositionOverlays = repositionOverlays;
   AP.clearOverlays = clearOverlays;
   AP.showNotification = showNotification;
 })(window.__angularPeek);
