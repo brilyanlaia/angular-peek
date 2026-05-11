@@ -27,20 +27,39 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  // Toggle button
+  function sendToggle() {
+    chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
+      if (!tabs[0]) return;
+      chrome.tabs.sendMessage(tabs[0].id, { type: "TOGGLE" }, function (response) {
+        if (response) {
+          var active = response.active;
+          toggleBtn.textContent = active ? "Deactivate" : "Activate";
+          toggleBtn.classList.toggle("active", active);
+          statusEl.textContent = active ? "Active on current page" : "Inactive";
+          chrome.runtime.sendMessage({ type: "SET_BADGE", active: active });
+        }
+      });
+    });
+  }
+
+  // Toggle button — only inject on first activation
   toggleBtn.addEventListener("click", function () {
-    chrome.runtime.sendMessage({ type: "INJECT" }, function () {
-      chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-        if (!tabs[0]) return;
-        chrome.tabs.sendMessage(tabs[0].id, { type: "TOGGLE" }, function (response) {
-          if (response) {
-            var active = response.active;
-            toggleBtn.textContent = active ? "Deactivate" : "Activate";
-            toggleBtn.classList.toggle("active", active);
-            statusEl.textContent = active ? "Active on current page" : "Inactive";
-            chrome.runtime.sendMessage({ type: "SET_BADGE", active: active });
-          }
-        });
+    // Try TOGGLE first (content scripts already loaded?)
+    chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
+      if (!tabs[0]) return;
+      chrome.tabs.sendMessage(tabs[0].id, { type: "TOGGLE" }, function (response) {
+        if (chrome.runtime.lastError || !response) {
+          // Content scripts not loaded yet — inject first, then toggle
+          chrome.runtime.sendMessage({ type: "INJECT" }, function () {
+            sendToggle();
+          });
+        } else {
+          var active = response.active;
+          toggleBtn.textContent = active ? "Deactivate" : "Activate";
+          toggleBtn.classList.toggle("active", active);
+          statusEl.textContent = active ? "Active on current page" : "Inactive";
+          chrome.runtime.sendMessage({ type: "SET_BADGE", active: active });
+        }
       });
     });
   });
